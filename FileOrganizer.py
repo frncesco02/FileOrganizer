@@ -18,6 +18,7 @@ from tkinter import filedialog, messagebox
 # Categorie -> estensioni (minuscole, con il punto).
 # Per aggiungere una categoria basta aggiungere una voce a questo dizionario.
 CATEGORIES = {
+    "varie": {"varie"},
     "immagini": {".png", ".jpg", ".gif", ".jpeg", ".webp", ".bmp", ".jp2", ".svg", ".esp"},
     "exe": {".exe"},
     "pdf": {".pdf"},
@@ -57,7 +58,7 @@ def organize(folder: Path) -> int:
 
         category = Extention_TO_CATEGORY.get(item.suffix.lower())
         if category is None:
-            continue  # estensione non gestita: il file resta dov'e
+            category = "varie"
 
         dest_dir = folder / category
         dest_dir.mkdir(exist_ok=True)
@@ -77,14 +78,11 @@ def main() -> None:
     root.withdraw()  # nasconde la finestra principale, servono solo i dialoghi
     root.attributes("-topmost", True)
 
-    # 1) Percorso da argomento oppure selezione tramite finestra
-    if len(sys.argv) > 1:
-        folder = Path(sys.argv[1])
-    else:
-        selected = filedialog.askdirectory(title="Seleziona la cartella da organizzare")
-        if not selected:
-            return
-        folder = Path(selected)
+    # 1) Percorso tramite finestra
+    selected = filedialog.askdirectory(title="Seleziona la cartella da organizzare")
+    if not selected:
+        return
+    folder = Path(selected)
 
     if not folder.is_dir():
         messagebox.showerror("Errore", f"Il percorso non e una cartella valida:\n{folder}")
